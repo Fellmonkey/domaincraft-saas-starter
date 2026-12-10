@@ -74,9 +74,9 @@ out/                   generated output (gitignored, never committed)
 
 ## Known limitations
 
-- Tenant list scoping: `@Owner` filters by direct owner FKs. A co-member
-  does not see other members' projects in lists yet (two-hop owner
-  resolution is tracked in core as a bridge gap).
+- Tenant scoping: `Project` rows are membership-scoped (`scope:` in
+  `domain.yaml`) on list/get/update/delete; `WorkItem` rows rely on
+  `@Owner` (assignee/creator) only and have no tenant scope yet.
 - Entity names colliding with BCL types (`Task`, `TaskStatus`, …) warn at
   validation and do not compile in the C# bridge yet — this starter calls
   the entity `WorkItem` for that reason.

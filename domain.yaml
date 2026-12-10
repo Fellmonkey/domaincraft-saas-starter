@@ -32,6 +32,11 @@ project:
     default_page_size: 20
     max_page_size: 200
 
+actions:
+  stripeWebhook:
+    webhook: true
+    path: webhooks/stripe
+
 database: postgresql
 auth:
   type: jwt
@@ -142,6 +147,11 @@ entities:
       - fields: [workspaceId]
         type: btree
         unique: true
+    actions:
+      cancel:
+        roles: [Admin]
+        input:
+          reason: string [optional, max:255]
     permissions:
       read: [Admin]
       create: [Admin]
@@ -170,6 +180,13 @@ entities:
       status: enum(ProjectStatus) [required, default:Active]
       workspaceId: relation(Workspace) [required, on_delete:cascade]
       ownerId: relation(User) [required, on_delete:restrict]
+    scope:
+      via: Membership
+      tenant: workspaceId
+      key: workspaceId
+      user: userId
+      active_field: status
+      active_value: Active
     permissions:
       read: ["@Owner", Admin]
       create: ["@Owner", Admin]
