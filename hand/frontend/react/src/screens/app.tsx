@@ -207,7 +207,7 @@ export function TasksPage({ workspaceId }: { workspaceId: string }) {
         className="inline-form"
         onSubmit={async (e) => {
           e.preventDefault();
-          await createTask.mutateAsync({ title, projectId: effectiveProjectId } as never);
+          await createTask.mutateAsync({ title, projectId: effectiveProjectId, workspaceId } as never);
           setTitle("");
         }}
       >

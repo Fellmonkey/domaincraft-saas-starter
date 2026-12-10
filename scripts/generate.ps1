@@ -60,4 +60,4 @@ if ($Frontend -eq "react") {
 }
 
 Write-Host "Generated backend=$Backend frontend=$Frontend into $OutputRoot"
-Write-Host "Run the backend with: docker compose -f $backendOut/docker-compose.yml up -d --build"
+Write-Host "Run the backend with: docker compose -f $backendOut/docker-compose.yml -f $backendOut/docker-compose.override.yml up -d --build"

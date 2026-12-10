@@ -12,7 +12,7 @@ admin panel all compiled from the single `domain.yaml` in this repo.
 go install github.com/DomainCraft/DomainCraft/cmd/domaincraft@latest   # or download a release binary
 
 ./scripts/generate.sh            # or: pwsh ./scripts/generate.ps1  (Windows)
-docker compose -f out/backend/docker-compose.yml up -d --build
+docker compose -f out/backend/docker-compose.yml -f out/backend/docker-compose.override.yml up -d --build
 ```
 
 Bootstrap the first admin, then sign in and create a workspace:
@@ -68,15 +68,20 @@ out/                   generated output (gitignored, never committed)
   (opt-in endpoints are on in this model).
 - Recurring jobs (`trialExpiry`, `weeklyDigest`) registered from
   `project.jobs`; handlers are yours to implement in `hand/`.
-- Plan limits belong in service hooks (`OnBeforeCreate` — see
-  `hand/backend/csharp/` once filled in); billing webhooks land in the
-  scaffolded `CustomController.cs` surface.
+- Plan limits belong in service hooks (`OnBeforeCreate`); billing webhooks
+  land in the declarative `stripeWebhook` project action. The hand layer
+  (`hand/backend/csharp/`) ships working implementations: invite claiming
+  at registration, workspace bootstrap (owner membership + Free
+  subscription), trial-expiry and weekly-digest jobs, the welcome-email
+  event handler, and the Stripe webhook handler (signed mode with
+  `Billing__WebhookSecret`, or `Billing__Mode=demo` synthetic events —
+  enabled by the included compose override).
 
 ## Known limitations
 
-- Tenant scoping: `Project` rows are membership-scoped (`scope:` in
-  `domain.yaml`) on list/get/update/delete; `WorkItem` rows rely on
-  `@Owner` (assignee/creator) only and have no tenant scope yet.
+- Tenant scoping: `Project` and `WorkItem` rows are membership-scoped
+  (`scope:` in `domain.yaml`, via the `workspaceId` FK) on
+  list/get/update/delete/actions.
 - Entity names colliding with BCL types (`Task`, `TaskStatus`, …) warn at
   validation and do not compile in the C# bridge yet — this starter calls
   the entity `WorkItem` for that reason.

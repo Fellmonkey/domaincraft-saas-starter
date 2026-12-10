@@ -9,7 +9,7 @@ generate:
 	BACKEND=$(BACKEND) FRONTEND=$(FRONTEND) OUTPUT_ROOT=$(OUTPUT_ROOT) sh ./scripts/generate.sh $(BACKEND) $(FRONTEND)
 
 demo: generate
-	docker compose -f $(OUTPUT_ROOT)/backend/docker-compose.yml up -d --build
+	docker compose -f $(OUTPUT_ROOT)/backend/docker-compose.yml -f $(OUTPUT_ROOT)/backend/docker-compose.override.yml up -d --build
 	@echo "Backend up. Frontend library is in $(OUTPUT_ROOT)/frontend (hand Vite app: hand/frontend/react)."
 
 validate:

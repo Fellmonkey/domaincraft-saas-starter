@@ -1,0 +1,7 @@
+# Starter demo preset: enables the demo billing mode in the hand-written
+# webhook handler (unsigned synthetic events, local only). Production
+# deployments set Billing__WebhookSecret instead and drop this override.
+services:
+  api:
+    environment:
+      - Billing__Mode=demo

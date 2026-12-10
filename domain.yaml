@@ -208,7 +208,15 @@ entities:
       priority: enum(Priority) [required, default:Medium]
       dueDate: date [optional]
       projectId: relation(Project) [required, on_delete:cascade]
+      workspaceId: relation(Workspace) [required, on_delete:cascade]
       assigneeId: relation(User) [optional, on_delete:set_null]
+    scope:
+      via: Membership
+      tenant: workspaceId
+      key: workspaceId
+      user: userId
+      active_field: status
+      active_value: Active
     permissions:
       read: ["@Owner", Admin]
       create: ["@Owner", Admin]

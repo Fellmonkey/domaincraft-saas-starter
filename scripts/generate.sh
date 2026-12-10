@@ -59,4 +59,4 @@ if [ "$FRONTEND" = "react" ]; then
 fi
 
 echo "Generated backend=$BACKEND frontend=$FRONTEND into $OUTPUT_ROOT"
-echo "Run the backend with: docker compose -f $BACKEND_OUT/docker-compose.yml up -d --build"
+echo "Run the backend with: docker compose -f $BACKEND_OUT/docker-compose.yml -f $BACKEND_OUT/docker-compose.override.yml up -d --build"
