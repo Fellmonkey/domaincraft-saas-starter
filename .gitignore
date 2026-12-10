@@ -1,0 +1,10 @@
+# Generated output — regenerate with ./scripts/generate (never commit)
+out/
+
+# Build artifacts
+**/bin/
+**/obj/
+node_modules/
+.domaincraft/
+domaincraft.lock.json
+*.user
