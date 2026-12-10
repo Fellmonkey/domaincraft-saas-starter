@@ -17,6 +17,10 @@ project:
       schedule: "0 3 * * *"
     - name: weeklyDigest
       schedule: "0 9 * * 1"
+    - name: welcomeEmail
+      on_event: UserCreated
+  events:
+    outbox: true
   email:
     provider: log
   cors:
@@ -86,7 +90,7 @@ enums:
 
 entities:
   User:
-    features: [audit]
+    features: [audit, event_sourced]
     fields:
       id: uuid [primary]
       email: string [required, unique, email]
@@ -152,6 +156,7 @@ entities:
         roles: [Admin]
         input:
           reason: string [optional, max:255]
+        emits: [SubscriptionCanceled]
     permissions:
       read: [Admin]
       create: [Admin]
@@ -172,7 +177,7 @@ entities:
       delete: [Admin]
 
   Project:
-    features: [audit, soft_delete, optimistic_lock]
+    features: [audit, soft_delete, optimistic_lock, event_sourced]
     fields:
       id: uuid [primary]
       name: string [required, min:1, max:160]
