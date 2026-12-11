@@ -159,8 +159,15 @@ entities:
         input:
           reason: string [optional, max:255]
         emits: [SubscriptionCanceled]
+    scope:
+      via: Membership
+      tenant: workspaceId
+      key: workspaceId
+      user: userId
+      active_field: status
+      active_value: Active
     permissions:
-      read: [Admin]
+      read: ["@Owner", Admin, Member]
       create: [Admin]
       update: [Admin]
       delete: [Admin]

@@ -1,4 +1,4 @@
-// Auth screens — written by hand against the generated auth hooks
+// Auth screens, written by hand against the generated auth hooks
 // (generated/auth.ts). Swap/add screens freely; regeneration never
 // touches this file.
 import { useEffect, useState, type FormEvent } from "react";
@@ -16,7 +16,7 @@ import {
 } from "../generated/auth";
 import { ApiError } from "../generated/client";
 import { AuthProviders } from "../generated/types";
-import { Button, Card, Field, Input } from "../ui";
+import { Button, Card, Field, Input, LogoMark } from "../ui";
 
 function useFormErrors(): [Record<string, string>, (e: unknown) => void] {
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -64,14 +64,15 @@ export function LoginPage() {
     <div className="center-page">
       <Card>
         <div className="auth-card">
+          <div className="brand-row"><LogoMark /> DomainStarter</div>
           <h1>Sign in</h1>
           <form onSubmit={onSubmit}>
             {errors.form ? <p className="form-errors">{errors.form}</p> : null}
             <Field label="Email" error={errors.email}>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             </Field>
             <Field label="Password" error={errors.password}>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
             </Field>
             <Button type="submit" disabled={login.isPending} style={{ width: "100%", justifyContent: "center" }}>
               {login.isPending ? "Signing in…" : "Sign in"}
@@ -137,14 +138,15 @@ export function RegisterPage() {
     <div className="center-page">
       <Card>
         <div className="auth-card">
+          <div className="brand-row"><LogoMark /> DomainStarter</div>
           <h1>Create account</h1>
           <form onSubmit={onSubmit}>
             {errors.form ? <p className="form-errors">{errors.form}</p> : null}
             <Field label="Email" error={errors.email}>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             </Field>
             <Field label="Password" error={errors.password}>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" />
             </Field>
             <Button type="submit" disabled={register.isPending} style={{ width: "100%", justifyContent: "center" }}>
               {register.isPending ? "Creating…" : "Create account"}
@@ -177,6 +179,7 @@ export function VerifyEmailPage() {
     <div className="center-page">
       <Card>
         <div className="auth-card">
+          <div className="brand-row"><LogoMark /> DomainStarter</div>
           <h1>Verify your email</h1>
           {verify.isPending ? <p className="muted">Verifying…</p> : null}
           {done ? <p className="success">Email verified. You can now sign in.</p> : null}
@@ -195,6 +198,7 @@ export function ForgotPasswordPage() {
     <div className="center-page">
       <Card>
         <div className="auth-card">
+          <div className="brand-row"><LogoMark /> DomainStarter</div>
           <h1>Forgot password</h1>
           {forgot.isSuccess ? (
             <p className="success">If an account exists for that email, a reset link has been sent.</p>
@@ -206,7 +210,7 @@ export function ForgotPasswordPage() {
               }}
             >
               <Field label="Email">
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
               </Field>
               <Button type="submit" disabled={forgot.isPending} style={{ width: "100%", justifyContent: "center" }}>
                 {forgot.isPending ? "Sending…" : "Send reset link"}
@@ -244,11 +248,12 @@ export function ResetPasswordPage() {
     <div className="center-page">
       <Card>
         <div className="auth-card">
+          <div className="brand-row"><LogoMark /> DomainStarter</div>
           <h1>Set a new password</h1>
           {errors.form ? <p className="form-errors">{errors.form}</p> : null}
           <form onSubmit={onSubmit}>
             <Field label="New password" error={errors.password}>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" />
             </Field>
             <Button type="submit" disabled={reset.isPending} style={{ width: "100%", justifyContent: "center" }}>
               {reset.isPending ? "Saving…" : "Reset password"}

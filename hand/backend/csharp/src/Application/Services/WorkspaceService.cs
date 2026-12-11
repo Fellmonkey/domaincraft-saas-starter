@@ -43,7 +43,7 @@ public partial class WorkspaceService : WorkspaceServiceBase
             WorkspaceId = entity.Id,
             Plan = Plan.Free,
             Status = SubscriptionStatus.Active,
-            Seats = 1,
+            Seats = 5, // Free plan seat allowance (matches the landing plan card)
         }, ct);
 
         await memberships.SaveChangesAsync(ct);

@@ -1,0 +1,28 @@
+{
+  "builds": [
+    {
+      "date": "2026-12-11",
+      "scope": "full starter frontend restyle + missing screens (Settings/profile, states)",
+      "mood": "premium",
+      "mode": "light",
+      "palette": {
+        "text": "#181a23",
+        "bg": "#f6f8ff",
+        "surface": "#eceef7",
+        "primary": "#606ab3",
+        "on-primary": "#ffffff",
+        "secondary": "#d6ddf9",
+        "accent": "#867001",
+        "border": "#dbdde6",
+        "muted": "#525a70",
+        "danger": "#b91c1c",
+        "dangerbg": "#fdeeee"
+      },
+      "contrast": "check_contrast.py --matrix (11 roles): all text pairings used in UI are text-safe; taste_score.py 98/100",
+      "macrostructure": "landing: split hero (copy + CSS product mock) -> proof strip -> plan cards; app: sidebar shell",
+      "archetypes": "lantern nav (logo + actions), split-demo hero, pricing cards, sidebar app shell",
+      "motion": "CSS transitions/keyframes only; ease-out cubic-bezier(0.23,1,0.32,1); entrances 220ms; audit_motion clean except justified skeleton pulse",
+      "outcome": "pending-review"
+    }
+  ]
+}

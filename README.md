@@ -74,16 +74,40 @@ out/                   generated output (gitignored, never committed)
   land in the declarative `stripeWebhook` project action. The hand layer
   (`hand/backend/csharp/`) ships working implementations: invite claiming
   at registration, workspace bootstrap (owner membership + Free
-  subscription), trial-expiry and weekly-digest jobs, the welcome-email
-  event handler, and the Stripe webhook handler (signed mode with
-  `Billing__WebhookSecret`, or `Billing__Mode=demo` synthetic events —
-  enabled by the included compose override).
+  subscription with 5 seats), seat limits on invites, project plan limits
+  (Free 3 / Pro 50 active projects), trial-expiry and weekly-digest jobs,
+  the welcome-email event handler, and the Stripe webhook handler (signed
+  mode with `Billing__WebhookSecret`, or `Billing__Mode=demo` synthetic
+  events — enabled by the included compose override).
+
+## Frontend (`hand/frontend/react/`)
+
+Hand-written Vite + React app over the generated data layer (`src/generated/`
+is never edited by hand):
+
+- Landing with plan cards (mirrors the `Plan` enum) and a product mock built
+  from the app's own screens.
+- Auth screens: login, register, verify-email, forgot/reset password, OAuth
+  callback. Login is gated on a confirmed email (verify flow).
+- App screens: Projects (workspace chips + create, search, status, delete),
+  Tasks (status/priority/assignee/due date editing), Members (invite, role,
+  remove, seat usage), Billing (plan/status per workspace, cancel action),
+  Settings (profile name, avatar upload through `/api/files`, verified-email
+  state with resend, workspace rename).
+- Every data screen has loading skeletons, error banners with retry, and
+  designed empty states.
+
+Design is locked in `.tastemaker/style-lock.md` (generated premium palette
+with a recorded contrast contract, Inter + Heroicons, CSS-only motion).
+The mechanical taste score of the shipped UI is 98/100 (anti-slop scan
+clean; one justified exception: the 900ms ambient skeleton pulse).
 
 ## Known limitations
 
-- Tenant scoping: `Project` and `WorkItem` rows are membership-scoped
-  (`scope:` in `domain.yaml`, via the `workspaceId` FK) on
-  list/get/update/delete/actions.
+- Tenant scoping: `Project`, `WorkItem` and `Subscription` rows are
+  membership-scoped (`scope:` in `domain.yaml`, via the `workspaceId` FK)
+  on list/get/update/delete/actions, so workspace members see their own
+  subscription; the cancel action itself stays Admin-only.
 - Entity names colliding with BCL types (`Task`, `TaskStatus`, …) warn at
   validation and do not compile in the C# bridge yet — this starter calls
   the entity `WorkItem` for that reason.

@@ -1,0 +1,5 @@
+2026-12-11 | pending-review | palette | premium/light generated palette (periwinkle primary #606ab3, olive accent #867001) locked in style-lock.md | autonomous cold start; mood classified from domain (B2B SaaS for teams). Confirm or ask for a different direction.
+2026-12-11 | pending-review | type | Inter for headings and body (premium alt pairing), Unbounded rejected for app tables | dense app shell legibility.
+2026-12-11 | pending-review | motion | CSS-only motion (transitions + keyframe entrances), no GSAP/Motion dependency | animate skill cheapest-tool rule for a Vite app shell; landing gets one staggered entrance, app screens get state transitions only.
+2026-12-11 | pending-review | assets | no photography/illustration; landing visual is a CSS mock of the real screens; Heroicons outline via Iconify | app-shell product; attributions stay out of shipped pages.
+2026-12-11 | pending-review | references | reference board marked inferred, not viewed | no inspo MCP and no supplied references this session; verify against Linear/GitHub/Plausible on next interactive session.
