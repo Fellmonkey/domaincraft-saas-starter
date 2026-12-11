@@ -40,7 +40,9 @@ every combination DomainCraft ships bridges for:
 | `csharp` (ASP.NET Core + EF Core) | `react` (typed client + TanStack hooks) | primary demo |
 | `csharp` | `admin` (Alpine admin panel, `--admin`) | generated alongside |
 | `csharp` | `none` (API only) | supported |
-| `go` | any | bridge planned in core — combo appears here when it lands |
+| `go` (net/http + pgx) | `react` | supported — same contract, generated scaffolds instead of the C# hand layer |
+| `go` | `admin` (generated into `out/admin`) | supported |
+| `go` | `none` (API only) | supported |
 | any | `vue`, `flutter` | bridges planned in core |
 
 Generate a combination with `BACKEND`/`FRONTEND` (`make generate
@@ -85,8 +87,15 @@ out/                   generated output (gitignored, never committed)
 - Entity names colliding with BCL types (`Task`, `TaskStatus`, …) warn at
   validation and do not compile in the C# bridge yet — this starter calls
   the entity `WorkItem` for that reason.
-- No file uploads in v1 (no `file` field type in the spec yet).
-- Access tokens live 60 minutes; refresh tokens are not generated yet.
+- File fields (`User.avatar`) upload through `/api/files` with
+  owner-scoped keys; access tokens live 60 minutes and refresh tokens
+  rotate (both bridges).
+- The Go combo uses the generated hook/job scaffolds as-is: the C#
+  hand-layer features (plan limits, workspace bootstrap, Stripe
+  webhook) are not ported yet — implement them in
+  `out/backend/internal/hooks` (repo-owned in your fork) when you need
+  them. Schema evolution in Go is additive-sync based (new columns
+  land automatically; type changes/drops stay manual migrations).
 
 ## License
 

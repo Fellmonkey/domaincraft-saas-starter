@@ -5,7 +5,7 @@
 #   ./scripts/generate.sh [backend] [frontend]     (defaults: csharp react)
 #   DOMAINCRAFT=/path/to/domaincraft ./scripts/generate.sh go react
 #
-# Backend axis:  csharp (ASP.NET Core + EF Core) — more axes land with bridges.
+# Backend axis:  csharp (ASP.NET Core + EF Core), go (net/http + pgx).
 # Frontend axis: react (typed client + hooks library), admin (alpine admin
 # panel generated alongside the backend), none (API only).
 set -euo pipefail
@@ -19,7 +19,8 @@ DOMAIN="$ROOT/domain.yaml"
 
 case "$BACKEND" in
   csharp) BACKEND_BRIDGE="csharp-rest" ;;
-  *) echo "unknown backend '$BACKEND' (supported: csharp; planned axes arrive with their bridges)" >&2; exit 2 ;;
+  go) BACKEND_BRIDGE="go-rest" ;;
+  *) echo "unknown backend '$BACKEND' (supported: csharp, go)" >&2; exit 2 ;;
 esac
 case "$FRONTEND" in
   react|admin|none) ;;
@@ -30,11 +31,16 @@ esac
 
 BACKEND_OUT="$OUTPUT_ROOT/backend"
 ADMIN_FLAG=()
-if [ "$FRONTEND" = "admin" ]; then
+if [ "$FRONTEND" = "admin" ] && [ "$BACKEND" = "csharp" ]; then
   ADMIN_FLAG=(--admin admin-alpine)
 fi
 "$DOMAINCRAFT" generate --domain "$DOMAIN" --bridge "$BACKEND_BRIDGE" \
   --output "$BACKEND_OUT" --non-interactive "${ADMIN_FLAG[@]}"
+
+if [ "$FRONTEND" = "admin" ] && [ "$BACKEND" = "go" ]; then
+  "$DOMAINCRAFT" generate --domain "$DOMAIN" --bridge admin-alpine \
+    --output "$OUTPUT_ROOT/admin" --non-interactive
+fi
 
 if [ "$FRONTEND" = "react" ]; then
   "$DOMAINCRAFT" generate --domain "$DOMAIN" --bridge react-rest \
@@ -59,4 +65,8 @@ if [ "$FRONTEND" = "react" ]; then
 fi
 
 echo "Generated backend=$BACKEND frontend=$FRONTEND into $OUTPUT_ROOT"
-echo "Run the backend with: docker compose -f $BACKEND_OUT/docker-compose.yml -f $BACKEND_OUT/docker-compose.override.yml up -d --build"
+if [ "$BACKEND" = "csharp" ]; then
+  echo "Run the backend with: docker compose -f $BACKEND_OUT/docker-compose.yml -f $BACKEND_OUT/docker-compose.override.yml up -d --build"
+else
+  echo "Run the backend with: docker compose -f $BACKEND_OUT/docker-compose.yml up -d --build"
+fi
