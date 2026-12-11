@@ -6,8 +6,9 @@
 #   DOMAINCRAFT=/path/to/domaincraft ./scripts/generate.sh go react
 #
 # Backend axis:  csharp (ASP.NET Core + EF Core), go (net/http + pgx).
-# Frontend axis: react (typed client + hooks library), admin (alpine admin
-# panel generated alongside the backend), none (API only).
+# Frontend axis: react (typed client + hooks library), vue (typed client +
+# composables library, generated layer only — no hand screens yet), admin
+# (alpine admin panel generated alongside the backend), none (API only).
 set -euo pipefail
 
 BACKEND="${1:-csharp}"
@@ -23,8 +24,10 @@ case "$BACKEND" in
   *) echo "unknown backend '$BACKEND' (supported: csharp, go)" >&2; exit 2 ;;
 esac
 case "$FRONTEND" in
-  react|admin|none) ;;
-  *) echo "unknown frontend '$FRONTEND' (supported: react, admin, none)" >&2; exit 2 ;;
+  react) FRONTEND_BRIDGE="react-rest" ;;
+  vue) FRONTEND_BRIDGE="vue-rest" ;;
+  admin|none) FRONTEND_BRIDGE="" ;;
+  *) echo "unknown frontend '$FRONTEND' (supported: react, vue, admin, none)" >&2; exit 2 ;;
 esac
 
 "$DOMAINCRAFT" validate --domain "$DOMAIN"
@@ -38,12 +41,15 @@ fi
   --output "$BACKEND_OUT" --non-interactive "${ADMIN_FLAG[@]}"
 
 if [ "$FRONTEND" = "admin" ] && [ "$BACKEND" = "go" ]; then
+  # The bridge's targets are admin/... relative to the output root, so
+  # generate into OUTPUT_ROOT itself: the panel lands in
+  # $OUTPUT_ROOT/admin (matching the csharp layout backend/admin).
   "$DOMAINCRAFT" generate --domain "$DOMAIN" --bridge admin-alpine \
-    --output "$OUTPUT_ROOT/admin" --non-interactive
+    --output "$OUTPUT_ROOT" --non-interactive
 fi
 
-if [ "$FRONTEND" = "react" ]; then
-  "$DOMAINCRAFT" generate --domain "$DOMAIN" --bridge react-rest \
+if [ -n "$FRONTEND_BRIDGE" ]; then
+  "$DOMAINCRAFT" generate --domain "$DOMAIN" --bridge "$FRONTEND_BRIDGE" \
     --output "$OUTPUT_ROOT/frontend" --non-interactive
 fi
 
@@ -60,13 +66,12 @@ overlay_hand() {
 }
 
 overlay_hand "$ROOT/hand/backend/$BACKEND" "$BACKEND_OUT"
-if [ "$FRONTEND" = "react" ]; then
-  overlay_hand "$ROOT/hand/frontend/$FRONTEND" "$OUTPUT_ROOT/frontend"
-fi
+# No-op when hand/frontend/<stack>/ does not exist yet (vue: generated
+# data layer only) or when no frontend output was generated (admin/none).
+overlay_hand "$ROOT/hand/frontend/$FRONTEND" "$OUTPUT_ROOT/frontend"
 
 echo "Generated backend=$BACKEND frontend=$FRONTEND into $OUTPUT_ROOT"
-if [ "$BACKEND" = "csharp" ]; then
-  echo "Run the backend with: docker compose -f $BACKEND_OUT/docker-compose.yml -f $BACKEND_OUT/docker-compose.override.yml up -d --build"
-else
-  echo "Run the backend with: docker compose -f $BACKEND_OUT/docker-compose.yml up -d --build"
+echo "Run the backend with: docker compose -f $BACKEND_OUT/docker-compose.yml -f $BACKEND_OUT/docker-compose.override.yml up -d --build"
+if [ "$FRONTEND" = "admin" ]; then
+  echo "Admin panel (admin-ui service): http://localhost:3000"
 fi

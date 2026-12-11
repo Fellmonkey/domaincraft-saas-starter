@@ -1,12 +1,13 @@
 # Generate one stack combination from the canonical domain.yaml, then
 # overlay the hand-written layer for that combination.
 #
-#   ./scripts/generate.ps1 [-Backend csharp] [-Frontend react|admin|none]
+#   ./scripts/generate.ps1 [-Backend csharp] [-Frontend react|vue|admin|none]
 #                          [-Domaincraft <binary>] [-OutputRoot <dir>]
 #
 # Backend axis:  csharp (ASP.NET Core + EF Core), go (net/http + pgx).
-# Frontend axis: react (typed client + hooks library), admin (alpine admin
-# panel generated alongside the backend), none (API only).
+# Frontend axis: react (typed client + hooks library), vue (typed client +
+# composables library, generated layer only — no hand screens yet), admin
+# (alpine admin panel generated alongside the backend), none (API only).
 param(
     [string]$Backend = "csharp",
     [string]$Frontend = "react",
@@ -35,8 +36,13 @@ if ($Backend -notin @("csharp", "go")) {
     throw "unknown backend '$Backend' (supported: csharp, go)"
 }
 $backendBridge = if ($Backend -eq "go") { "go-rest" } else { "csharp-rest" }
-if ($Frontend -notin @("react", "admin", "none")) {
-    throw "unknown frontend '$Frontend' (supported: react, admin, none)"
+if ($Frontend -notin @("react", "vue", "admin", "none")) {
+    throw "unknown frontend '$Frontend' (supported: react, vue, admin, none)"
+}
+$frontendBridge = switch ($Frontend) {
+    "react" { "react-rest" }
+    "vue"   { "vue-rest" }
+    default { $null }
 }
 
 if ((Invoke-Domaincraft @("validate", "--domain", $domain)) -ne 0) { throw "validation failed" }
@@ -47,12 +53,15 @@ if ($Frontend -eq "admin" -and $Backend -eq "csharp") { $genArgs += "--admin", "
 if ((Invoke-Domaincraft $genArgs) -ne 0) { throw "backend generation failed" }
 
 if ($Frontend -eq "admin" -and $Backend -eq "go") {
-    if ((Invoke-Domaincraft @("generate", "--domain", $domain, "--bridge", "admin-alpine", "--output", (Join-Path $OutputRoot "admin"), "--non-interactive")) -ne 0) { throw "admin generation failed" }
+    # The bridge's targets are admin/... relative to the output root, so
+    # generate into $OutputRoot itself: the panel lands in
+    # $OutputRoot/admin (matching the csharp layout backend/admin).
+    if ((Invoke-Domaincraft @("generate", "--domain", $domain, "--bridge", "admin-alpine", "--output", $OutputRoot, "--non-interactive")) -ne 0) { throw "admin generation failed" }
 }
 
-if ($Frontend -eq "react") {
+if ($null -ne $frontendBridge) {
     $frontendOut = Join-Path $OutputRoot "frontend"
-    if ((Invoke-Domaincraft @("generate", "--domain", $domain, "--bridge", "react-rest", "--output", $frontendOut, "--non-interactive")) -ne 0) { throw "frontend generation failed" }
+    if ((Invoke-Domaincraft @("generate", "--domain", $domain, "--bridge", $frontendBridge, "--output", $frontendOut, "--non-interactive")) -ne 0) { throw "frontend generation failed" }
 }
 
 function Overlay-Hand([string]$handDir, [string]$targetDir) {
@@ -70,13 +79,13 @@ function Overlay-Hand([string]$handDir, [string]$targetDir) {
 }
 
 Overlay-Hand (Join-Path $root "hand/backend/$Backend") $backendOut
-if ($Frontend -eq "react") {
-    Overlay-Hand (Join-Path $root "hand/frontend/$Frontend") (Join-Path $OutputRoot "frontend")
-}
+# No-op when hand/frontend/<stack>/ does not exist yet (vue: generated
+# data layer only) or when no frontend output was generated (admin/none) —
+# Overlay-Hand returns early in both cases.
+Overlay-Hand (Join-Path $root "hand/frontend/$Frontend") (Join-Path $OutputRoot "frontend")
 
 Write-Host "Generated backend=$Backend frontend=$Frontend into $OutputRoot"
-if ($Backend -eq "csharp") {
-    Write-Host "Run the backend with: docker compose -f $backendOut/docker-compose.yml -f $backendOut/docker-compose.override.yml up -d --build"
-} else {
-    Write-Host "Run the backend with: docker compose -f $backendOut/docker-compose.yml up -d --build"
+Write-Host "Run the backend with: docker compose -f $backendOut/docker-compose.yml -f $backendOut/docker-compose.override.yml up -d --build"
+if ($Frontend -eq "admin") {
+    Write-Host "Admin panel (admin-ui service): http://localhost:3000"
 }

@@ -5,3 +5,12 @@ services:
   api:
     environment:
       - Billing__Mode=demo
+  # Admin panel (FRONTEND=admin): csharp-rest --admin writes the panel to
+  # out/backend/admin, i.e. ./admin relative to this compose file. With any
+  # other FRONTEND value there is nothing to serve here yet.
+  admin-ui:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./admin:/usr/share/nginx/html:ro

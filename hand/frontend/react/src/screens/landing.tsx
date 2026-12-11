@@ -6,7 +6,7 @@ import { Badge, Card, Icon, LogoMark } from "../ui";
 
 const PLANS = [
   { name: "Free", price: "$0", features: ["1 workspace", "Up to 5 seats", "Community support"] },
-  { name: "Pro", price: "$12/seat", features: ["Unlimited projects", "Billing portal", "Priority support"] },
+  { name: "Pro", price: "$12/seat", features: ["Up to 50 projects", "Billing portal", "Priority support"] },
   { name: "Team", price: "$29/seat", features: ["SSO/OAuth", "Audit log", "Dedicated support"] },
 ];
 

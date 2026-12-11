@@ -7,10 +7,10 @@ copy this directory tree over the generated output (`overlay` step):
 hand/
   backend/
     csharp/     → out/backend/    (service partials, Jobs.cs, webhook controller)
-    go/         → out/backend/    (lands with the Go bridge)
+    go/         → out/backend/    (ported hand layer: hooks, jobs, webhook hook)
   frontend/
     react/      → out/frontend/   (the Vite app; generated hooks/types stay untouched)
-    vue/        → out/frontend/   (lands with the Vue bridge)
+    vue/        → out/frontend/   (absent — vue-rest generated layer only, no hand screens yet)
 ```
 
 Rules that keep regeneration safe:

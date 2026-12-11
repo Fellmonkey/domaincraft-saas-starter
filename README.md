@@ -11,9 +11,13 @@ admin panel all compiled from the single `domain.yaml` in this repo.
 ```bash
 go install github.com/DomainCraft/DomainCraft/cmd/domaincraft@latest   # or download a release binary
 
-./scripts/generate.sh            # or: pwsh ./scripts/generate.ps1  (Windows)
+./scripts/generate.sh            # or: pwsh/powershell ./scripts/generate.ps1  (Windows)
 docker compose -f out/backend/docker-compose.yml -f out/backend/docker-compose.override.yml up -d --build
+cd out/frontend && npm install && npm run dev   # http://localhost:5173 (Vite dev server, /api proxied to :8080)
 ```
+
+The React frontend is a Vite dev server (`npm run build` emits a static
+`dist/` for production hosting).
 
 Bootstrap the first admin, then sign in and create a workspace:
 
@@ -25,10 +29,14 @@ curl -X POST localhost:8080/api/user/setup \
 
 OAuth needs real Google/GitHub client credentials in the environment
 (`Authentication__Google__ClientId`, `Authentication__GitHub__ClientSecret`,
-…) — without them the challenge routes still redirect, and the provider
-rejects the placeholder. Email starts on the `log` provider (tokens land
-in the API log); switch `project.email.provider` in `domain.yaml` to
-`smtp` for real delivery.
+…; on the Go backend: `OAUTH_GOOGLE_CLIENT_ID`/`OAUTH_GOOGLE_CLIENT_SECRET`,
+`OAUTH_GITHUB_CLIENT_ID`/`OAUTH_GITHUB_CLIENT_SECRET`) — without them the
+challenge routes still redirect, and the provider rejects the placeholder.
+Email starts on the `log` provider (tokens land in the API log); switch
+`project.email.provider` in `domain.yaml` to `smtp` for real delivery.
+Registration itself sends no verification email: on the "Check your email"
+screen click **Resend verification**, then open the link printed in the
+API log (`docker compose logs api`).
 
 ## Combinations
 
@@ -43,7 +51,8 @@ every combination DomainCraft ships bridges for:
 | `go` (net/http + pgx) | `react` | supported — same contract, hand layer ported (`hand/backend/go/`) |
 | `go` | `admin` (generated into `out/admin`) | supported |
 | `go` | `none` (API only) | supported |
-| any | `vue`, `flutter` | bridges planned in core |
+| any | `vue` | generated data layer only (`vue-rest` ships in core; no hand-written Vue screens yet) |
+| any | `flutter` | bridge planned in core |
 
 Generate a combination with `BACKEND`/`FRONTEND` (`make generate
 FRONTEND=admin`, `./scripts/generate.sh csharp none`). A new axis value
@@ -78,7 +87,11 @@ out/                   generated output (gitignored, never committed)
   (Free 3 / Pro 50 active projects), trial-expiry and weekly-digest jobs,
   the welcome-email event handler, and the Stripe webhook handler (signed
   mode with `Billing__WebhookSecret`, or `Billing__Mode=demo` synthetic
-  events — enabled by the included compose override).
+  events — enabled by the included compose override). A demo event is
+  `POST /api/webhooks/stripe` with
+  `{"id":"evt_1","type":"customer.subscription.updated","data":{"workspaceId":"<uuid>","plan":"pro"}}`
+  (plan values: `free`/`pro`/`team`). Pass both compose files on the Go
+  backend too — with a single `-f` the override (and demo mode) is skipped.
 
 ## Frontend (`hand/frontend/react/`)
 
@@ -119,7 +132,10 @@ clean; one justified exception: the 900ms ambient skeleton pulse).
   webhook and all three jobs are ported and smoke-verified in Docker.
   One structural difference: the generated app wiring constructs auth
   and project-action hooks without a store, so those two share a lazy
-  pool in `internal/hooks/shared_store.go`. Schema evolution in Go is
+  pool in `internal/hooks/shared_store.go`. The Go log mailer does not
+  print message bodies, so verify/reset links are not recoverable from its
+  log — with the `log` provider a Go-registered user stays unverified
+  (use `/setup`, OAuth, or switch to `smtp`). Schema evolution in Go is
   additive-sync based (new columns land automatically; type
   changes/drops stay manual migrations).
 

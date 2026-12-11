@@ -6,3 +6,13 @@ services:
   api:
     environment:
       - BILLING_MODE=demo
+  # Admin panel (FRONTEND=admin): the generate scripts run admin-alpine as
+  # a separate generation into out/admin, i.e. ../admin relative to this
+  # compose file (out/backend/). With any other FRONTEND value there is
+  # nothing to serve here yet.
+  admin-ui:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ../admin:/usr/share/nginx/html:ro

@@ -152,6 +152,7 @@ export function RegisterPage() {
               {register.isPending ? "Creating…" : "Create account"}
             </Button>
           </form>
+          <p className="muted">You'll set your display name in Settings after signing in.</p>
           <OAuthButtons />
           <p className="muted" style={{ marginTop: 16 }}>
             Already registered? <Link to="/login">Sign in</Link>
@@ -166,7 +167,9 @@ export function VerifyEmailPage() {
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
   const verify = useVerifyEmail();
+  const resend = useResendVerification();
   const [done, setDone] = useState(false);
+  const [email, setEmail] = useState("");
 
   useEffect(() => {
     if (token && !done && !verify.isPending && !verify.isSuccess) {
@@ -183,7 +186,28 @@ export function VerifyEmailPage() {
           <h1>Verify your email</h1>
           {verify.isPending ? <p className="muted">Verifying…</p> : null}
           {done ? <p className="success">Email verified. You can now sign in.</p> : null}
-          {verify.isError ? <p className="form-errors">This link is invalid or has expired. Request a new one from the sign-in page.</p> : null}
+          {verify.isError ? (
+            <>
+              <p className="form-errors">The link is invalid or has expired. Request a new one:</p>
+              {resend.isSuccess ? (
+                <p className="success">Verification email sent. Check your inbox (or the API log with the log mail provider).</p>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    resend.mutate({ email });
+                  }}
+                >
+                  <Field label="Email">
+                    <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                  </Field>
+                  <Button type="submit" disabled={resend.isPending} style={{ width: "100%", justifyContent: "center" }}>
+                    {resend.isPending ? "Sending…" : "Resend verification email"}
+                  </Button>
+                </form>
+              )}
+            </>
+          ) : null}
           <Link to="/login">Go to sign in</Link>
         </div>
       </Card>
