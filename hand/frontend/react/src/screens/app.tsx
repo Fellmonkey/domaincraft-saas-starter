@@ -6,15 +6,17 @@ import { useState, type FormEvent } from "react";
 
 import { useCan, useLogout, useMe } from "../generated/auth";
 import { ApiError } from "../generated/client";
-import type { Project, Subscription, WorkItem, Workspace } from "../generated/types";
+import type { Membership, Project, Subscription, WorkItem, Workspace } from "../generated/types";
 import { updateProject, updateWorkItem } from "../generated/api";
 import {
   useCancelSubscription,
+  useCreateMembership,
   useCreateProject,
   useCreateWorkItem,
   useCreateWorkspace,
   useDeleteProject,
   projectKeys,
+  useMemberships,
   useProjects,
   useSubscriptions,
   useWorkItems,
@@ -281,6 +283,77 @@ export function BillingPage() {
           This calls the declarative <code>cancel</code> action (Admin role) generated from `domain.yaml`.
         </p>
       </div>
+    </div>
+  );
+}
+
+export function MembersPage({ workspaceId }: { workspaceId: string }) {
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<"member" | "admin">("member");
+  const [error, setError] = useState("");
+  // FK fields are not filter paths in the query contract (one-hop paths
+  // are), so the workspace narrowing happens client-side over the
+  // server-scoped list (the server still enforces membership visibility).
+  const membershipsQuery = useMemberships();
+  const memberships = membershipsQuery.data?.items.filter(
+    (m: Membership) => !workspaceId || m.workspaceId === workspaceId,
+  ) ?? [];
+  const invite = useCreateMembership();
+
+  async function onInvite(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    try {
+      // A pending invite reserves a seat; it activates when the invited
+      // user registers with this email (see AuthService hand hook).
+      await invite.mutateAsync({ workspaceId, email, role, status: "pending" });
+      setEmail("");
+      setRole("member");
+    } catch (err) {
+      setError(err instanceof ApiError ? Object.values(err.fieldErrors())[0] ?? "Could not send invite" : "Could not send invite");
+    }
+  }
+
+  if (!workspaceId) {
+    return (
+      <div>
+        <h1>Members</h1>
+        <p className="muted">Pick a workspace in the sidebar to manage its members.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <h1>Members</h1>
+      <form className="inline-form" onSubmit={onInvite}>
+        <Field label="Invite email">
+          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </Field>
+        <Field label="Role">
+          <Select value={role} onChange={(e) => setRole(e.target.value as "member" | "admin")}>
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+          </Select>
+        </Field>
+        <Button type="submit" disabled={invite.isPending}>Send invite</Button>
+      </form>
+      {error ? <p className="form-errors">{error}</p> : null}
+      <table className="data">
+        <thead><tr><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+        <tbody>
+          {memberships.map((m: Membership) => (
+            <tr key={m.id}>
+              <td>{m.email}</td>
+              <td>{m.role}</td>
+              <td>{m.status}</td>
+            </tr>
+          ))}
+          {membershipsQuery.data && memberships.length === 0 ? (
+            <tr><td colSpan={3} className="muted">No members yet in this workspace.</td></tr>
+          ) : null}
+        </tbody>
+      </table>
     </div>
   );
 }

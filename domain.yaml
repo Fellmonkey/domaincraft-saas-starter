@@ -54,6 +54,7 @@ auth:
     setup: true
     verify: true
     reset: true
+    refresh: true
 api_style: rest
 
 enums:
@@ -98,6 +99,7 @@ entities:
       name: string [required, min:1, max:120]
       role: enum(UserRole) [required, default:Member]
       emailConfirmed: boolean [required, default:false]
+      avatar: file [optional]
     permissions:
       read: ["@Owner", Admin]
       create: ["*"]

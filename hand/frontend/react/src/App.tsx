@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 
 import { consumeOAuthTokenFromUrl, useMe } from "./generated/auth";
-import { BillingPage, ProjectsPage, SessionBar, TasksPage, WorkspaceSwitcher, useSelectedWorkspace } from "./screens/app";
+import { BillingPage, MembersPage, ProjectsPage, SessionBar, TasksPage, WorkspaceSwitcher, useSelectedWorkspace } from "./screens/app";
 import { AuthCallbackPage, ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from "./screens/auth";
 import { LandingPage } from "./screens/landing";
 
@@ -27,6 +27,7 @@ function ProtectedLayout({ children }: { children: (workspaceId: string) => Reac
         <WorkspaceSwitcher value={workspaceId} onChange={setWorkspaceId} />
         <NavLink to="/app/projects">Projects</NavLink>
         <NavLink to="/app/tasks">Tasks</NavLink>
+        <NavLink to="/app/members">Members</NavLink>
         <NavLink to="/app/billing">Billing</NavLink>
         <div className="spacer" />
         <SessionBar />
@@ -48,6 +49,7 @@ export default function App() {
       <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
       <Route path="/app/projects" element={<ProtectedLayout>{(ws) => <ProjectsPage workspaceId={ws} />}</ProtectedLayout>} />
       <Route path="/app/tasks" element={<ProtectedLayout>{(ws) => <TasksPage workspaceId={ws} />}</ProtectedLayout>} />
+      <Route path="/app/members" element={<ProtectedLayout>{(ws) => <MembersPage workspaceId={ws} />}</ProtectedLayout>} />
       <Route path="/app/billing" element={<ProtectedLayout>{() => <BillingPage />}</ProtectedLayout>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
