@@ -40,7 +40,7 @@ every combination DomainCraft ships bridges for:
 | `csharp` (ASP.NET Core + EF Core) | `react` (typed client + TanStack hooks) | primary demo |
 | `csharp` | `admin` (Alpine admin panel, `--admin`) | generated alongside |
 | `csharp` | `none` (API only) | supported |
-| `go` (net/http + pgx) | `react` | supported — same contract, generated scaffolds instead of the C# hand layer |
+| `go` (net/http + pgx) | `react` | supported — same contract, hand layer ported (`hand/backend/go/`) |
 | `go` | `admin` (generated into `out/admin`) | supported |
 | `go` | `none` (API only) | supported |
 | any | `vue`, `flutter` | bridges planned in core |
@@ -114,12 +114,14 @@ clean; one justified exception: the 900ms ambient skeleton pulse).
 - File fields (`User.avatar`) upload through `/api/files` with
   owner-scoped keys; access tokens live 60 minutes and refresh tokens
   rotate (both bridges).
-- The Go combo uses the generated hook/job scaffolds as-is: the C#
-  hand-layer features (plan limits, workspace bootstrap, Stripe
-  webhook) are not ported yet — implement them in
-  `out/backend/internal/hooks` (repo-owned in your fork) when you need
-  them. Schema evolution in Go is additive-sync based (new columns
-  land automatically; type changes/drops stay manual migrations).
+- The Go combo carries the same hand layer (`hand/backend/go/`):
+  workspace bootstrap, seat/plan limits, invite claiming, the Stripe
+  webhook and all three jobs are ported and smoke-verified in Docker.
+  One structural difference: the generated app wiring constructs auth
+  and project-action hooks without a store, so those two share a lazy
+  pool in `internal/hooks/shared_store.go`. Schema evolution in Go is
+  additive-sync based (new columns land automatically; type
+  changes/drops stay manual migrations).
 
 ## License
 

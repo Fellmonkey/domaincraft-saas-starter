@@ -206,6 +206,7 @@ export function ProjectsPage({
       await createProject.mutateAsync({
         name: projName,
         description: projDescription || undefined,
+        status: "active",
         workspaceId,
         ownerId: me.data?.id ?? "",
       } as never);
@@ -474,6 +475,7 @@ export function TasksPage({ workspaceId }: { workspaceId: string }) {
     try {
       await createTask.mutateAsync({
         title,
+        status: "todo",
         priority,
         assigneeId: assigneeId || undefined,
         dueDate: dueDate || undefined,
