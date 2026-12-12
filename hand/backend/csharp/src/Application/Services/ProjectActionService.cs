@@ -16,8 +16,9 @@ namespace DomainStarter.Application.Services;
 ///  - signed (default when Billing:WebhookSecret is set): verifies the
 ///    Stripe `Stripe-Signature` header (t=…,v1=…) over the raw body;
 ///  - demo (`Billing:Mode=demo`, local/docker-compose only): accepts the
-///    synthetic events documented in the starter README, optionally gated
-///    by the `x-domaincraft-demo` header matching Billing:DemoSecret.
+///    synthetic events documented in the starter README, gated by the
+///    `x-domaincraft-demo` header matching Billing:DemoSecret. Fails
+///    closed when Billing:DemoSecret is not set.
 /// Events are applied idempotently: every provider event id is persisted
 /// as a PaymentEvent row first, duplicates short-circuit to Success.
 /// </summary>
@@ -144,16 +145,21 @@ public partial class ProjectActionService : ProjectActionServiceBase
         }
 
         // Demo mode (docker-compose starter preset): unsigned synthetic
-        // events, optionally gated by a shared demo secret header.
+        // events, gated by a shared demo secret header. Fail closed when
+        // no demo secret is configured — the demo preset alone must never
+        // accept unsigned events (same rejection as a bad signature).
         if (_configuration["Billing:Mode"] == "demo")
         {
             var demoSecret = _configuration["Billing:DemoSecret"];
-            if (!string.IsNullOrWhiteSpace(demoSecret))
+            if (string.IsNullOrWhiteSpace(demoSecret))
             {
-                return headers.TryGetValue("x-domaincraft-demo", out var provided) && provided == demoSecret;
+                _logger.LogWarning("Billing:Mode=demo but Billing:DemoSecret is not set — rejecting unsigned webhook (fail-closed)");
+                return false;
             }
-            _logger.LogWarning("Accepting UNSIGNED webhook in Billing:Mode=demo — local development only");
-            return true;
+            return headers.TryGetValue("x-domaincraft-demo", out var provided)
+                && provided is not null
+                && CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(demoSecret));
         }
 
         return false;

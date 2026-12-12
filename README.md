@@ -87,8 +87,12 @@ out/                   generated output (gitignored, never committed)
   (Free 3 / Pro 50 active projects), trial-expiry and weekly-digest jobs,
   the welcome-email event handler, and the Stripe webhook handler (signed
   mode with `Billing__WebhookSecret`, or `Billing__Mode=demo` synthetic
-  events — enabled by the included compose override). A demo event is
-  `POST /api/webhooks/stripe` with
+  events — enabled by the included compose override). Demo mode is
+  fail-closed: it also requires a demo secret
+  (`Billing__DemoSecret` / `BILLING_DEMO_SECRET`) sent as the
+  `x-domaincraft-demo` header — without it every event is rejected
+  like a bad signature. A demo event is
+  `POST /api/webhooks/stripe` with header `x-domaincraft-demo: <secret>` and body
   `{"id":"evt_1","type":"customer.subscription.updated","data":{"workspaceId":"<uuid>","plan":"pro"}}`
   (plan values: `free`/`pro`/`team`). Pass both compose files on the Go
   backend too — with a single `-f` the override (and demo mode) is skipped.

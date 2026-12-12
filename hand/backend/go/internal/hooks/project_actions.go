@@ -20,8 +20,9 @@ import (
 //   - signed (STRIPE_WEBHOOK_SECRET set): verifies the Stripe-Signature
 //     header (t=...,v1=...) over the raw body with a 300s window;
 //   - demo (BILLING_MODE=demo, local/docker-compose only): accepts the
-//     synthetic events documented in the starter README, optionally gated
-//     by the x-domaincraft-demo header matching BILLING_DEMO_SECRET.
+//     synthetic events documented in the starter README, gated by the
+//     x-domaincraft-demo header matching BILLING_DEMO_SECRET. Fails
+//     closed when BILLING_DEMO_SECRET is not set.
 //
 // Events apply idempotently: every provider event id is persisted as a
 // PaymentEvent row first, duplicates short-circuit to success. The
@@ -169,12 +170,15 @@ func verifyStripeSignature(body []byte, headers map[string][]string) bool {
 	}
 
 	// Demo mode (docker-compose starter preset): unsigned synthetic
-	// events, optionally gated by a shared demo secret header.
+	// events, gated by a shared demo secret header. Fail closed when
+	// no demo secret is configured — the demo preset alone must never
+	// accept unsigned events (same rejection as a bad signature).
 	if os.Getenv("BILLING_MODE") == "demo" {
-		if demoSecret := os.Getenv("BILLING_DEMO_SECRET"); demoSecret != "" {
-			return headerValue(headers, "x-domaincraft-demo") == demoSecret
+		demoSecret := strings.TrimSpace(os.Getenv("BILLING_DEMO_SECRET"))
+		if demoSecret == "" {
+			return false
 		}
-		return true
+		return hmac.Equal([]byte(headerValue(headers, "x-domaincraft-demo")), []byte(demoSecret))
 	}
 	return false
 }

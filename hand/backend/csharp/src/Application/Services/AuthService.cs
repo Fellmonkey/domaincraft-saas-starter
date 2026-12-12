@@ -27,8 +27,16 @@ public partial class AuthService : AuthServiceBase
     protected override async Task<HookResult> OnBeforeRegisterAsync(User entity, CancellationToken ct)
     {
         var memberships = Services.GetRequiredService<IMembershipRepository>();
+        // Normalise both sides (Trim + lower-invariant) so an invite stored
+        // with different casing/whitespace still matches the registering
+        // email. The comparison runs in memory over the Pending rows:
+        // FindAsync hands the predicate to EF Core, and Npgsql does not
+        // translate ToLowerInvariant() inside a query predicate.
         var pending = await memberships.FindAsync(
-            m => m.Email == entity.Email && m.Status == MemberStatus.Pending, ct);
+            m => m.Status == MemberStatus.Pending, ct);
+        pending = pending
+            .Where(m => m.Email.Trim().ToLowerInvariant() == entity.Email.Trim().ToLowerInvariant())
+            .ToList();
         foreach (var invite in pending)
         {
             invite.UserId = entity.Id;
